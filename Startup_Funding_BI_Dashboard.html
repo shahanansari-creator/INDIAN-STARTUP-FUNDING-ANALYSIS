@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Startup Pulse — Indian Startup Funding Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg: #0A0F1C;
+    --bg-grid: #0D1424;
+    --surface: #121A2C;
+    --surface-2: #182238;
+    --border: #24304A;
+    --border-soft: #1B2740;
+    --text: #EDEFF4;
+    --text-muted: #8792A6;
+    --text-dim: #5A6478;
+    --marigold: #F2A93B;
+    --marigold-dim: #7A5A26;
+    --teal: #37B6A3;
+    --teal-dim: #1E4A44;
+    --rose: #E8637A;
+    --rose-dim: #5A2A34;
+    --violet: #8E8FE8;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  body{
+    background: radial-gradient(ellipse 120% 80% at 50% -10%, #101B33 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  ::selection{ background: var(--marigold); color: #0A0F1C; }
+
+  /* ---------- scrollbar ---------- */
+  ::-webkit-scrollbar{ width:10px; height:10px; }
+  ::-webkit-scrollbar-track{ background: var(--surface); }
+  ::-webkit-scrollbar-thumb{ background: var(--border); border-radius:6px; }
+
+  /* ---------- header ---------- */
+  header{
+    padding: 28px 40px 0;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+
+  .header-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .brand{
+    display:flex;
+    align-items:center;
+    gap: 12px;
+  }
+
+  .brand-mark{
+    width: 38px; height:38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--marigold), #C9791A);
+    display:flex; align-items:center; justify-content:center;
+    font-family: var(--font-display);
+    font-weight:700;
+    color:#0A0F1C;
+    font-size: 18px;
+    flex-shrink:0;
+  }
+
+  .brand h1{
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .brand p{
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .header-meta{
+    text-align:right;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .header-meta .live-dot{
+    display:inline-block; width:6px; height:6px; border-radius:50%;
+    background: var(--teal); margin-right:6px;
+    box-shadow: 0 0 0 0 rgba(55,182,163,0.6);
+    animation: pulse-dot 2s infinite;
+  }
+
+  @keyframes pulse-dot{
+    0%{ box-shadow: 0 0 0 0 rgba(55,182,163,0.5); }
+    70%{ box-shadow: 0 0 0 6px rgba(55,182,163,0); }
+    100%{ box-shadow: 0 0 0 0 rgba(55,182,163,0); }
+  }
+
+  /* ---------- ticker (signature element) ---------- */
+  .ticker-wrap{
+    margin-top: 22px;
+    border: 1px solid var(--border-soft);
+    background: linear-gradient(90deg, var(--surface), var(--surface-2));
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    height: 40px;
+    display:flex;
+    align-items:center;
+  }
+
+  .ticker-label{
+    flex-shrink:0;
+    height:100%;
+    display:flex; align-items:center;
+    padding: 0 16px;
+    background: var(--marigold);
+    color:#0A0F1C;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight:600;
+    letter-spacing: 0.06em;
+    z-index:2;
+  }
+
+  .ticker-track{
+    display:flex;
+    white-space:nowrap;
+    animation: ticker-scroll 45s linear infinite;
+    padding-left: 100%;
+  }
+
+  .ticker-wrap:hover .ticker-track{ animation-play-state: paused; }
+
+  @keyframes ticker-scroll{
+    0%{ transform: translateX(0); }
+    100%{ transform: translateX(-100%); }
+  }
+
+  .ticker-item{
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--text-muted);
+    padding: 0 22px;
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    border-right: 1px solid var(--border-soft);
+  }
+
+  .ticker-item b{ color: var(--text); font-weight:500; }
+  .ticker-item .amt{ color: var(--teal); }
+
+  /* ---------- filters ---------- */
+  .filters{
+    max-width: 1440px;
+    margin: 22px auto 0;
+    padding: 0 40px;
+    display:flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items:center;
+  }
+
+  .filter-group{
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+  }
+
+  .filter-group label{
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    font-weight:600;
+  }
+
+  select{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    min-width: 150px;
+    cursor:pointer;
+  }
+  select:focus-visible{ outline: 2px solid var(--marigold); outline-offset: 1px; }
+
+  .reset-btn{
+    align-self:flex-end;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    cursor:pointer;
+    font-family: var(--font-body);
+    transition: all .15s ease;
+  }
+  .reset-btn:hover{ border-color: var(--marigold); color: var(--marigold); }
+  .reset-btn:focus-visible{ outline: 2px solid var(--marigold); outline-offset: 1px; }
+
+  .filter-count{
+    align-self:flex-end;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-dim);
+    padding: 8px 0;
+  }
+  .filter-count b{ color: var(--marigold); }
+
+  /* ---------- layout ---------- */
+  main{
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 26px 40px 0;
+  }
+
+  .kpi-row{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .kpi-card{
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 18px 20px;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .kpi-card::before{
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:2px;
+    background: var(--kpi-accent, var(--marigold));
+  }
+
+  .kpi-label{
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-dim);
+    font-weight:600;
+    margin-bottom: 10px;
+  }
+
+  .kpi-value{
+    font-family: var(--font-mono);
+    font-size: 26px;
+    font-weight:600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  .kpi-sub{
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  .kpi-sub.up{ color: var(--teal); }
+
+  .grid{
+    display:grid;
+    grid-template-columns: 1.65fr 1fr;
+    gap: 16px;
+    margin-bottom:16px;
+  }
+
+  .panel{
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 20px 22px;
+  }
+
+  .panel-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom: 16px;
+  }
+
+  .panel-title{
+    font-family: var(--font-display);
+    font-size: 14.5px;
+    font-weight:600;
+  }
+
+  .panel-note{
+    font-size: 11px;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+  }
+
+  .stack{ display:flex; flex-direction:column; gap:16px; }
+
+  .chart-box{ position:relative; height: 260px; }
+  .chart-box.small{ height: 210px; }
+
+  /* leaderboard list */
+  .lb-list{ display:flex; flex-direction:column; gap:2px; }
+  .lb-row{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .lb-row:last-child{ border-bottom:none; }
+
+  .lb-name{
+    flex:1;
+    font-size: 13px;
+    color: var(--text);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .lb-bar-wrap{
+    flex:1;
+    height: 6px;
+    background: var(--surface-2);
+    border-radius: 3px;
+    overflow:hidden;
+  }
+  .lb-bar{
+    height:100%;
+    background: linear-gradient(90deg, var(--teal), var(--marigold));
+    border-radius: 3px;
+  }
+  .lb-val{
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+    width: 56px;
+    text-align:right;
+    flex-shrink:0;
+  }
+
+  /* ---------- table ---------- */
+  .table-panel{
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 20px 22px 8px;
+  }
+
+  .table-wrap{
+    overflow-x:auto;
+    margin-top: 10px;
+    max-height: 420px;
+    overflow-y: auto;
+  }
+
+  table{ width:100%; border-collapse: collapse; font-size: 13px; }
+
+  thead th{
+    position: sticky; top:0;
+    background: var(--surface);
+    text-align:left;
+    padding: 10px 14px;
+    font-size: 10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+    cursor:pointer;
+    user-select:none;
+    white-space:nowrap;
+  }
+  thead th:hover{ color: var(--marigold); }
+  thead th .arrow{ font-size:9px; margin-left:4px; opacity:0.6; }
+
+  tbody td{
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-soft);
+    color: var(--text-muted);
+    white-space:nowrap;
+  }
+  tbody tr:hover td{ background: var(--surface-2); color: var(--text); }
+
+  td.amt, th.amt{ font-family: var(--font-mono); }
+  td.name{ color: var(--text); font-weight:500; }
+
+  .tag{
+    display:inline-block;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight:500;
+    font-family: var(--font-mono);
+  }
+
+  .empty-state{
+    text-align:center;
+    padding: 40px 20px;
+    color: var(--text-dim);
+    font-size: 13px;
+  }
+
+  footer{
+    max-width:1440px;
+    margin: 24px auto 0;
+    padding: 0 40px;
+    color: var(--text-dim);
+    font-size: 11.5px;
+    font-family: var(--font-mono);
+    text-align:center;
+  }
+
+  @media (max-width: 980px){
+    .kpi-row{ grid-template-columns: repeat(2,1fr); }
+    .grid{ grid-template-columns: 1fr; }
+    header, main, .filters, footer{ padding-left:18px; padding-right:18px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .ticker-track{ animation: none; }
+    .live-dot{ animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-mark">SP</div>
+      <div>
+        <h1>Startup Pulse</h1>
+        <p>Business Intelligence · Indian Startup Funding Ecosystem</p>
+      </div>
+    </div>
+    <div class="header-meta">
+      <div><span class="live-dot"></span>DATASET: 300 STARTUPS · 2018–2026</div>
+      <div id="last-updated-line">FY COVERAGE LOADING…</div>
+    </div>
+  </div>
+
+  <div class="ticker-wrap">
+    <div class="ticker-label">TOP DEALS ▸</div>
+    <div class="ticker-track" id="ticker-track"></div>
+  </div>
+</header>
+
+<div class="filters">
+  <div class="filter-group">
+    <label for="f-industry">Industry</label>
+    <select id="f-industry"><option value="all">All Industries</option></select>
+  </div>
+  <div class="filter-group">
+    <label for="f-state">State</label>
+    <select id="f-state"><option value="all">All States</option></select>
+  </div>
+  <div class="filter-group">
+    <label for="f-stage">Funding Stage</label>
+    <select id="f-stage"><option value="all">All Stages</option></select>
+  </div>
+  <div class="filter-group">
+    <label for="f-year">Funding Year</label>
+    <select id="f-year"><option value="all">All Years</option></select>
+  </div>
+  <button class="reset-btn" id="reset-filters">Reset filters</button>
+  <div class="filter-count">Showing <b id="filtered-count">0</b> of <b id="total-count">0</b> startups</div>
+</div>
+
+<main>
+  <div class="kpi-row">
+    <div class="kpi-card" style="--kpi-accent:var(--marigold)">
+      <div class="kpi-label">Total Funding Raised</div>
+      <div class="kpi-value" id="kpi-total">—</div>
+      <div class="kpi-sub" id="kpi-total-sub">across filtered startups</div>
+    </div>
+    <div class="kpi-card" style="--kpi-accent:var(--teal)">
+      <div class="kpi-label">Avg. Deal Size</div>
+      <div class="kpi-value" id="kpi-avg">—</div>
+      <div class="kpi-sub" id="kpi-avg-sub">per funding round</div>
+    </div>
+    <div class="kpi-card" style="--kpi-accent:var(--violet)">
+      <div class="kpi-label">Startups Tracked</div>
+      <div class="kpi-value" id="kpi-count">—</div>
+      <div class="kpi-sub" id="kpi-count-sub">matching current filters</div>
+    </div>
+    <div class="kpi-card" style="--kpi-accent:var(--rose)">
+      <div class="kpi-label">Median Team Size</div>
+      <div class="kpi-value" id="kpi-employees">—</div>
+      <div class="kpi-sub" id="kpi-employees-sub">employees per startup</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Funding Raised Over Time</div>
+        <div class="panel-note">USD, by year</div>
+      </div>
+      <div class="chart-box"><canvas id="chart-trend"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Share by Funding Stage</div>
+        <div class="panel-note">count of rounds</div>
+      </div>
+      <div class="chart-box"><canvas id="chart-stage"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Total Funding by Industry</div>
+        <div class="panel-note">USD, descending</div>
+      </div>
+      <div class="chart-box"><canvas id="chart-industry"></canvas></div>
+    </div>
+    <div class="stack">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Top States by Funding</div>
+          <div class="panel-note">USD raised</div>
+        </div>
+        <div class="lb-list" id="lb-states"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Most Active Investors</div>
+          <div class="panel-note">by deal count</div>
+        </div>
+        <div class="lb-list" id="lb-investors"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid" style="grid-template-columns: 1fr 1fr;">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Team Size vs. Funding</div>
+        <div class="panel-note">bubble = deal size</div>
+      </div>
+      <div class="chart-box small"><canvas id="chart-scatter"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Top 8 Cities by Startup Count</div>
+        <div class="panel-note">number of startups</div>
+      </div>
+      <div class="chart-box small"><canvas id="chart-cities"></canvas></div>
+    </div>
+  </div>
+
+  <div class="table-panel">
+    <div class="panel-head">
+      <div class="panel-title">Startup Directory</div>
+      <div class="panel-note">click a column to sort</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-key="Startup_Name">Startup<span class="arrow"></span></th>
+            <th data-key="Industry">Industry<span class="arrow"></span></th>
+            <th data-key="City">City<span class="arrow"></span></th>
+            <th data-key="State">State<span class="arrow"></span></th>
+            <th data-key="Funding_Stage">Stage<span class="arrow"></span></th>
+            <th data-key="Lead_Investor">Lead Investor<span class="arrow"></span></th>
+            <th data-key="Funding_Year">Year<span class="arrow"></span></th>
+            <th data-key="Employees">Employees<span class="arrow"></span></th>
+            <th class="amt" data-key="Funding_Amount_USD">Funding (USD)<span class="arrow"></span></th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+      <div class="empty-state" id="empty-state" style="display:none;">No startups match the current filters. Try resetting them.</div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  STARTUP PULSE · BI DASHBOARD · BUILT FROM Indian_Startup_Funding_Dataset.csv · ALL FIGURES IN USD
+</footer>
+
+<script>
+const RAW_DATA = [{"Startup_ID": 1, "Startup_Name": "Startup_001", "Industry": "Cybersecurity", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2025, "Funding_Stage": "Series A", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 20300000, "Employees": 417, "Status": "Active"}, {"Startup_ID": 2, "Startup_Name": "Startup_002", "Industry": "E-commerce", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2025, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Accel", "Funding_Amount_USD": 12200000, "Employees": 406, "Status": "Active"}, {"Startup_ID": 3, "Startup_Name": "Startup_003", "Industry": "AgriTech", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2022, "Funding_Stage": "Seed", "Lead_Investor": "Accel", "Funding_Amount_USD": 8300000, "Employees": 362, "Status": "Active"}, {"Startup_ID": 4, "Startup_Name": "Startup_004", "Industry": "EdTech", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2025, "Funding_Stage": "Series C", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 43800000, "Employees": 393, "Status": "Active"}, {"Startup_ID": 5, "Startup_Name": "Startup_005", "Industry": "EdTech", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2018, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 36800000, "Employees": 476, "Status": "Active"}, {"Startup_ID": 6, "Startup_Name": "Startup_006", "Industry": "SaaS", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2022, "Funding_Stage": "Series C", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 16800000, "Employees": 210, "Status": "Active"}, {"Startup_ID": 7, "Startup_Name": "Startup_007", "Industry": "Logistics", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2023, "Funding_Stage": "Series A", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 38100000, "Employees": 388, "Status": "Active"}, {"Startup_ID": 8, "Startup_Name": "Startup_008", "Industry": "E-commerce", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2022, "Funding_Stage": "Series C", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 11800000, "Employees": 131, "Status": "Active"}, {"Startup_ID": 9, "Startup_Name": "Startup_009", "Industry": "E-commerce", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2020, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 6200000, "Employees": 172, "Status": "Active"}, {"Startup_ID": 10, "Startup_Name": "Startup_010", "Industry": "FinTech", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2024, "Funding_Stage": "Series A", "Lead_Investor": "Accel", "Funding_Amount_USD": 900000, "Employees": 472, "Status": "Active"}, {"Startup_ID": 11, "Startup_Name": "Startup_011", "Industry": "SaaS", "City": "Delhi", "State": "Delhi", "Funding_Year": 2026, "Funding_Stage": "Series A", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 3200000, "Employees": 334, "Status": "Active"}, {"Startup_ID": 12, "Startup_Name": "Startup_012", "Industry": "E-commerce", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2018, "Funding_Stage": "Series A", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 24900000, "Employees": 63, "Status": "Active"}, {"Startup_ID": 13, "Startup_Name": "Startup_013", "Industry": "AI", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2018, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Accel", "Funding_Amount_USD": 24500000, "Employees": 399, "Status": "Active"}, {"Startup_ID": 14, "Startup_Name": "Startup_014", "Industry": "SaaS", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2024, "Funding_Stage": "Series A", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 6900000, "Employees": 52, "Status": "Active"}, {"Startup_ID": 15, "Startup_Name": "Startup_015", "Industry": "CleanTech", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2026, "Funding_Stage": "Series B", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 30100000, "Employees": 108, "Status": "Active"}, {"Startup_ID": 16, "Startup_Name": "Startup_016", "Industry": "CleanTech", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2018, "Funding_Stage": "Series C", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 22900000, "Employees": 432, "Status": "Active"}, {"Startup_ID": 17, "Startup_Name": "Startup_017", "Industry": "HealthTech", "City": "Delhi", "State": "Delhi", "Funding_Year": 2024, "Funding_Stage": "Series A", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 4000000, "Employees": 416, "Status": "Active"}, {"Startup_ID": 18, "Startup_Name": "Startup_018", "Industry": "AgriTech", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2021, "Funding_Stage": "Series C", "Lead_Investor": "Accel", "Funding_Amount_USD": 19900000, "Employees": 474, "Status": "Active"}, {"Startup_ID": 19, "Startup_Name": "Startup_019", "Industry": "HealthTech", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2018, "Funding_Stage": "Series B", "Lead_Investor": "Accel", "Funding_Amount_USD": 40200000, "Employees": 88, "Status": "Active"}, {"Startup_ID": 20, "Startup_Name": "Startup_020", "Industry": "FinTech", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2018, "Funding_Stage": "Series A", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 2300000, "Employees": 443, "Status": "Active"}, {"Startup_ID": 21, "Startup_Name": "Startup_021", "Industry": "Logistics", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2021, "Funding_Stage": "Seed", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 5800000, "Employees": 101, "Status": "Active"}, {"Startup_ID": 22, "Startup_Name": "Startup_022", "Industry": "EdTech", "City": "Delhi", "State": "Delhi", "Funding_Year": 2025, "Funding_Stage": "Series A", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 39600000, "Employees": 480, "Status": "Active"}, {"Startup_ID": 23, "Startup_Name": "Startup_023", "Industry": "E-commerce", "City": "Mumbai", "State": "Maharashtra", "Funding_Year": 2022, "Funding_Stage": "Series A", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 41900000, "Employees": 463, "Status": "Active"}, {"Startup_ID": 24, "Startup_Name": "Startup_024", "Industry": "FinTech", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2022, "Funding_Stage": "Series B", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 37200000, "Employees": 391, "Status": "Active"}, {"Startup_ID": 25, "Startup_Name": "Startup_025", "Industry": "HealthTech", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2018, "Funding_Stage": "Series C", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 16300000, "Employees": 308, "Status": "Active"}, {"Startup_ID": 26, "Startup_Name": "Startup_026", "Industry": "AI", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2025, "Funding_Stage": "Series C", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 13400000, "Employees": 188, "Status": "Active"}, {"Startup_ID": 27, "Startup_Name": "Startup_027", "Industry": "AI", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2020, "Funding_Stage": "Series B", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 3000000, "Employees": 232, "Status": "Active"}, {"Startup_ID": 28, "Startup_Name": "Startup_028", "Industry": "Cybersecurity", "City": "Mumbai", "State": "Maharashtra", "Funding_Year": 2023, "Funding_Stage": "Seed", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 12800000, "Employees": 148, "Status": "Active"}, {"Startup_ID": 29, "Startup_Name": "Startup_029", "Industry": "SaaS", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2026, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 16700000, "Employees": 260, "Status": "Active"}, {"Startup_ID": 30, "Startup_Name": "Startup_030", "Industry": "AI", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2021, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 6300000, "Employees": 320, "Status": "Active"}, {"Startup_ID": 31, "Startup_Name": "Startup_031", "Industry": "E-commerce", "City": "Delhi", "State": "Delhi", "Funding_Year": 2020, "Funding_Stage": "Seed", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 14100000, "Employees": 77, "Status": "Active"}, {"Startup_ID": 32, "Startup_Name": "Startup_032", "Industry": "Cybersecurity", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2018, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 42600000, "Employees": 188, "Status": "Active"}, {"Startup_ID": 33, "Startup_Name": "Startup_033", "Industry": "AgriTech", "City": "Delhi", "State": "Delhi", "Funding_Year": 2018, "Funding_Stage": "Seed", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 31000000, "Employees": 485, "Status": "Active"}, {"Startup_ID": 34, "Startup_Name": "Startup_034", "Industry": "FinTech", "City": "Delhi", "State": "Delhi", "Funding_Year": 2019, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 48000000, "Employees": 22, "Status": "Active"}, {"Startup_ID": 35, "Startup_Name": "Startup_035", "Industry": "Cybersecurity", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2024, "Funding_Stage": "Series B", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 20800000, "Employees": 487, "Status": "Active"}, {"Startup_ID": 36, "Startup_Name": "Startup_036", "Industry": "EdTech", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2026, "Funding_Stage": "Seed", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 45900000, "Employees": 119, "Status": "Active"}, {"Startup_ID": 37, "Startup_Name": "Startup_037", "Industry": "E-commerce", "City": "Delhi", "State": "Delhi", "Funding_Year": 2020, "Funding_Stage": "Series A", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 1300000, "Employees": 192, "Status": "Active"}, {"Startup_ID": 38, "Startup_Name": "Startup_038", "Industry": "Logistics", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2020, "Funding_Stage": "Seed", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 12000000, "Employees": 326, "Status": "Active"}, {"Startup_ID": 39, "Startup_Name": "Startup_039", "Industry": "HealthTech", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2025, "Funding_Stage": "Seed", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 37600000, "Employees": 76, "Status": "Active"}, {"Startup_ID": 40, "Startup_Name": "Startup_040", "Industry": "E-commerce", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2019, "Funding_Stage": "Series C", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 42300000, "Employees": 337, "Status": "Active"}, {"Startup_ID": 41, "Startup_Name": "Startup_041", "Industry": "E-commerce", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2021, "Funding_Stage": "Series A", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 39700000, "Employees": 358, "Status": "Active"}, {"Startup_ID": 42, "Startup_Name": "Startup_042", "Industry": "Cybersecurity", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2023, "Funding_Stage": "Series B", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 42100000, "Employees": 194, "Status": "Active"}, {"Startup_ID": 43, "Startup_Name": "Startup_043", "Industry": "EdTech", "City": "Mumbai", "State": "Maharashtra", "Funding_Year": 2022, "Funding_Stage": "Series C", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 1000000, "Employees": 259, "Status": "Active"}, {"Startup_ID": 44, "Startup_Name": "Startup_044", "Industry": "CleanTech", "City": "Delhi", "State": "Delhi", "Funding_Year": 2021, "Funding_Stage": "Series B", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 40200000, "Employees": 256, "Status": "Active"}, {"Startup_ID": 45, "Startup_Name": "Startup_045", "Industry": "HealthTech", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2023, "Funding_Stage": "Series C", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 11100000, "Employees": 348, "Status": "Active"}, {"Startup_ID": 46, "Startup_Name": "Startup_046", "Industry": "Cybersecurity", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2020, "Funding_Stage": "Series A", "Lead_Investor": "Accel", "Funding_Amount_USD": 23600000, "Employees": 325, "Status": "Active"}, {"Startup_ID": 47, "Startup_Name": "Startup_047", "Industry": "HealthTech", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2021, "Funding_Stage": "Series C", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 38400000, "Employees": 354, "Status": "Active"}, {"Startup_ID": 48, "Startup_Name": "Startup_048", "Industry": "SaaS", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2026, "Funding_Stage": "Series C", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 14300000, "Employees": 397, "Status": "Active"}, {"Startup_ID": 49, "Startup_Name": "Startup_049", "Industry": "HealthTech", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2024, "Funding_Stage": "Series B", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 29400000, "Employees": 338, "Status": "Active"}, {"Startup_ID": 50, "Startup_Name": "Startup_050", "Industry": "EdTech", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2018, "Funding_Stage": "Series A", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 38000000, "Employees": 451, "Status": "Active"}, {"Startup_ID": 51, "Startup_Name": "Startup_051", "Industry": "CleanTech", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2026, "Funding_Stage": "Series B", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 43400000, "Employees": 109, "Status": "Active"}, {"Startup_ID": 52, "Startup_Name": "Startup_052", "Industry": "EdTech", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2024, "Funding_Stage": "Series A", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 8100000, "Employees": 499, "Status": "Active"}, {"Startup_ID": 53, "Startup_Name": "Startup_053", "Industry": "AI", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2025, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 19100000, "Employees": 451, "Status": "Active"}, {"Startup_ID": 54, "Startup_Name": "Startup_054", "Industry": "Cybersecurity", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2020, "Funding_Stage": "Seed", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 2900000, "Employees": 409, "Status": "Active"}, {"Startup_ID": 55, "Startup_Name": "Startup_055", "Industry": "CleanTech", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2022, "Funding_Stage": "Series C", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 7900000, "Employees": 326, "Status": "Active"}, {"Startup_ID": 56, "Startup_Name": "Startup_056", "Industry": "EdTech", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2019, "Funding_Stage": "Seed", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 24900000, "Employees": 385, "Status": "Active"}, {"Startup_ID": 57, "Startup_Name": "Startup_057", "Industry": "Logistics", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2025, "Funding_Stage": "Series C", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 35100000, "Employees": 131, "Status": "Active"}, {"Startup_ID": 58, "Startup_Name": "Startup_058", "Industry": "E-commerce", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2018, "Funding_Stage": "Series C", "Lead_Investor": "Accel", "Funding_Amount_USD": 44400000, "Employees": 136, "Status": "Active"}, {"Startup_ID": 59, "Startup_Name": "Startup_059", "Industry": "E-commerce", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2020, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 30100000, "Employees": 453, "Status": "Active"}, {"Startup_ID": 60, "Startup_Name": "Startup_060", "Industry": "E-commerce", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2021, "Funding_Stage": "Seed", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 34900000, "Employees": 406, "Status": "Active"}, {"Startup_ID": 61, "Startup_Name": "Startup_061", "Industry": "CleanTech", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2022, "Funding_Stage": "Series B", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 5600000, "Employees": 17, "Status": "Active"}, {"Startup_ID": 62, "Startup_Name": "Startup_062", "Industry": "EdTech", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2019, "Funding_Stage": "Series A", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 40300000, "Employees": 404, "Status": "Active"}, {"Startup_ID": 63, "Startup_Name": "Startup_063", "Industry": "AgriTech", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2023, "Funding_Stage": "Seed", "Lead_Investor": "Accel", "Funding_Amount_USD": 45800000, "Employees": 288, "Status": "Active"}, {"Startup_ID": 64, "Startup_Name": "Startup_064", "Industry": "CleanTech", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2025, "Funding_Stage": "Series C", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 37300000, "Employees": 474, "Status": "Active"}, {"Startup_ID": 65, "Startup_Name": "Startup_065", "Industry": "SaaS", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2024, "Funding_Stage": "Series B", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 35700000, "Employees": 54, "Status": "Active"}, {"Startup_ID": 66, "Startup_Name": "Startup_066", "Industry": "EdTech", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2019, "Funding_Stage": "Series A", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 37000000, "Employees": 54, "Status": "Active"}, {"Startup_ID": 67, "Startup_Name": "Startup_067", "Industry": "AI", "City": "Delhi", "State": "Delhi", "Funding_Year": 2021, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Accel", "Funding_Amount_USD": 44300000, "Employees": 191, "Status": "Active"}, {"Startup_ID": 68, "Startup_Name": "Startup_068", "Industry": "AI", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2022, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 25900000, "Employees": 267, "Status": "Active"}, {"Startup_ID": 69, "Startup_Name": "Startup_069", "Industry": "AgriTech", "City": "Mumbai", "State": "Maharashtra", "Funding_Year": 2024, "Funding_Stage": "Series B", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 24700000, "Employees": 301, "Status": "Active"}, {"Startup_ID": 70, "Startup_Name": "Startup_070", "Industry": "Cybersecurity", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2023, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Accel", "Funding_Amount_USD": 29300000, "Employees": 195, "Status": "Active"}, {"Startup_ID": 71, "Startup_Name": "Startup_071", "Industry": "HealthTech", "City": "Delhi", "State": "Delhi", "Funding_Year": 2019, "Funding_Stage": "Series A", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 28900000, "Employees": 223, "Status": "Active"}, {"Startup_ID": 72, "Startup_Name": "Startup_072", "Industry": "FinTech", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2024, "Funding_Stage": "Series B", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 34800000, "Employees": 35, "Status": "Active"}, {"Startup_ID": 73, "Startup_Name": "Startup_073", "Industry": "Logistics", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2026, "Funding_Stage": "Series A", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 28600000, "Employees": 463, "Status": "Active"}, {"Startup_ID": 74, "Startup_Name": "Startup_074", "Industry": "Logistics", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2023, "Funding_Stage": "Seed", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 12700000, "Employees": 68, "Status": "Active"}, {"Startup_ID": 75, "Startup_Name": "Startup_075", "Industry": "Logistics", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2021, "Funding_Stage": "Seed", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 38000000, "Employees": 458, "Status": "Active"}, {"Startup_ID": 76, "Startup_Name": "Startup_076", "Industry": "EdTech", "City": "Delhi", "State": "Delhi", "Funding_Year": 2021, "Funding_Stage": "Series C", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 24100000, "Employees": 118, "Status": "Active"}, {"Startup_ID": 77, "Startup_Name": "Startup_077", "Industry": "FinTech", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2025, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 40000000, "Employees": 230, "Status": "Active"}, {"Startup_ID": 78, "Startup_Name": "Startup_078", "Industry": "E-commerce", "City": "Mumbai", "State": "Maharashtra", "Funding_Year": 2023, "Funding_Stage": "Series C", "Lead_Investor": "Accel", "Funding_Amount_USD": 28200000, "Employees": 56, "Status": "Active"}, {"Startup_ID": 79, "Startup_Name": "Startup_079", "Industry": "FinTech", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2025, "Funding_Stage": "Seed", "Lead_Investor": "Accel", "Funding_Amount_USD": 48800000, "Employees": 16, "Status": "Active"}, {"Startup_ID": 80, "Startup_Name": "Startup_080", "Industry": "EdTech", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2021, "Funding_Stage": "Series B", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 5800000, "Employees": 490, "Status": "Active"}, {"Startup_ID": 81, "Startup_Name": "Startup_081", "Industry": "FinTech", "City": "Delhi", "State": "Delhi", "Funding_Year": 2020, "Funding_Stage": "Seed", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 48400000, "Employees": 193, "Status": "Active"}, {"Startup_ID": 82, "Startup_Name": "Startup_082", "Industry": "AgriTech", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2025, "Funding_Stage": "Seed", "Lead_Investor": "Accel", "Funding_Amount_USD": 13200000, "Employees": 148, "Status": "Active"}, {"Startup_ID": 83, "Startup_Name": "Startup_083", "Industry": "HealthTech", "City": "Mumbai", "State": "Maharashtra", "Funding_Year": 2024, "Funding_Stage": "Series B", "Lead_Investor": "Accel", "Funding_Amount_USD": 1900000, "Employees": 168, "Status": "Active"}, {"Startup_ID": 84, "Startup_Name": "Startup_084", "Industry": "Cybersecurity", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2021, "Funding_Stage": "Seed", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 21300000, "Employees": 234, "Status": "Active"}, {"Startup_ID": 85, "Startup_Name": "Startup_085", "Industry": "CleanTech", "City": "Mumbai", "State": "Maharashtra", "Funding_Year": 2020, "Funding_Stage": "Seed", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 1900000, "Employees": 221, "Status": "Active"}, {"Startup_ID": 86, "Startup_Name": "Startup_086", "Industry": "Cybersecurity", "City": "Delhi", "State": "Delhi", "Funding_Year": 2022, "Funding_Stage": "Series A", "Lead_Investor": "Accel", "Funding_Amount_USD": 24700000, "Employees": 411, "Status": "Active"}, {"Startup_ID": 87, "Startup_Name": "Startup_087", "Industry": "FinTech", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2022, "Funding_Stage": "Series A", "Lead_Investor": "Accel", "Funding_Amount_USD": 24400000, "Employees": 475, "Status": "Active"}, {"Startup_ID": 88, "Startup_Name": "Startup_088", "Industry": "AI", "City": "Delhi", "State": "Delhi", "Funding_Year": 2018, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 48200000, "Employees": 219, "Status": "Active"}, {"Startup_ID": 89, "Startup_Name": "Startup_089", "Industry": "HealthTech", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2019, "Funding_Stage": "Series A", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 24000000, "Employees": 280, "Status": "Active"}, {"Startup_ID": 90, "Startup_Name": "Startup_090", "Industry": "E-commerce", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2023, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 16400000, "Employees": 130, "Status": "Active"}, {"Startup_ID": 91, "Startup_Name": "Startup_091", "Industry": "Cybersecurity", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2022, "Funding_Stage": "Series C", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 16500000, "Employees": 412, "Status": "Active"}, {"Startup_ID": 92, "Startup_Name": "Startup_092", "Industry": "Logistics", "City": "Mumbai", "State": "Maharashtra", "Funding_Year": 2021, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 1300000, "Employees": 48, "Status": "Active"}, {"Startup_ID": 93, "Startup_Name": "Startup_093", "Industry": "SaaS", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2026, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 47600000, "Employees": 362, "Status": "Active"}, {"Startup_ID": 94, "Startup_Name": "Startup_094", "Industry": "CleanTech", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2019, "Funding_Stage": "Series B", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 28600000, "Employees": 173, "Status": "Active"}, {"Startup_ID": 95, "Startup_Name": "Startup_095", "Industry": "FinTech", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2026, "Funding_Stage": "Series A", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 3900000, "Employees": 26, "Status": "Active"}, {"Startup_ID": 96, "Startup_Name": "Startup_096", "Industry": "CleanTech", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2022, "Funding_Stage": "Seed", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 18500000, "Employees": 59, "Status": "Active"}, {"Startup_ID": 97, "Startup_Name": "Startup_097", "Industry": "EdTech", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2023, "Funding_Stage": "Seed", "Lead_Investor": "Accel", "Funding_Amount_USD": 35300000, "Employees": 247, "Status": "Active"}, {"Startup_ID": 98, "Startup_Name": "Startup_098", "Industry": "FinTech", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2020, "Funding_Stage": "Seed", "Lead_Investor": "Accel", "Funding_Amount_USD": 34500000, "Employees": 11, "Status": "Active"}, {"Startup_ID": 99, "Startup_Name": "Startup_099", "Industry": "FinTech", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2021, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 13700000, "Employees": 12, "Status": "Active"}, {"Startup_ID": 100, "Startup_Name": "Startup_100", "Industry": "EdTech", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2020, "Funding_Stage": "Series C", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 22800000, "Employees": 207, "Status": "Active"}, {"Startup_ID": 101, "Startup_Name": "Startup_101", "Industry": "SaaS", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2026, "Funding_Stage": "Series C", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 28200000, "Employees": 159, "Status": "Active"}, {"Startup_ID": 102, "Startup_Name": "Startup_102", "Industry": "EdTech", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2021, "Funding_Stage": "Series A", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 8700000, "Employees": 52, "Status": "Active"}, {"Startup_ID": 103, "Startup_Name": "Startup_103", "Industry": "FinTech", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2018, "Funding_Stage": "Seed", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 48400000, "Employees": 195, "Status": "Active"}, {"Startup_ID": 104, "Startup_Name": "Startup_104", "Industry": "CleanTech", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2019, "Funding_Stage": "Series B", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 6600000, "Employees": 459, "Status": "Active"}, {"Startup_ID": 105, "Startup_Name": "Startup_105", "Industry": "Cybersecurity", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2025, "Funding_Stage": "Series B", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 28000000, "Employees": 450, "Status": "Active"}, {"Startup_ID": 106, "Startup_Name": "Startup_106", "Industry": "FinTech", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2025, "Funding_Stage": "Series C", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 18300000, "Employees": 62, "Status": "Active"}, {"Startup_ID": 107, "Startup_Name": "Startup_107", "Industry": "AI", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2023, "Funding_Stage": "Series A", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 40400000, "Employees": 368, "Status": "Active"}, {"Startup_ID": 108, "Startup_Name": "Startup_108", "Industry": "CleanTech", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2020, "Funding_Stage": "Series C", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 1400000, "Employees": 353, "Status": "Active"}, {"Startup_ID": 109, "Startup_Name": "Startup_109", "Industry": "Cybersecurity", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2023, "Funding_Stage": "Series B", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 39200000, "Employees": 177, "Status": "Active"}, {"Startup_ID": 110, "Startup_Name": "Startup_110", "Industry": "E-commerce", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2021, "Funding_Stage": "Series A", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 6900000, "Employees": 335, "Status": "Active"}, {"Startup_ID": 111, "Startup_Name": "Startup_111", "Industry": "CleanTech", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2024, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 5900000, "Employees": 464, "Status": "Active"}, {"Startup_ID": 112, "Startup_Name": "Startup_112", "Industry": "FinTech", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2018, "Funding_Stage": "Seed", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 23800000, "Employees": 168, "Status": "Active"}, {"Startup_ID": 113, "Startup_Name": "Startup_113", "Industry": "EdTech", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2022, "Funding_Stage": "Series A", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 13500000, "Employees": 431, "Status": "Active"}, {"Startup_ID": 114, "Startup_Name": "Startup_114", "Industry": "CleanTech", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2020, "Funding_Stage": "Series C", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 3100000, "Employees": 317, "Status": "Active"}, {"Startup_ID": 115, "Startup_Name": "Startup_115", "Industry": "Logistics", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2021, "Funding_Stage": "Seed", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 48400000, "Employees": 68, "Status": "Active"}, {"Startup_ID": 116, "Startup_Name": "Startup_116", "Industry": "E-commerce", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2020, "Funding_Stage": "Series C", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 6500000, "Employees": 374, "Status": "Active"}, {"Startup_ID": 117, "Startup_Name": "Startup_117", "Industry": "AI", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2022, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 39300000, "Employees": 14, "Status": "Active"}, {"Startup_ID": 118, "Startup_Name": "Startup_118", "Industry": "Cybersecurity", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2025, "Funding_Stage": "Series C", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 27900000, "Employees": 372, "Status": "Active"}, {"Startup_ID": 119, "Startup_Name": "Startup_119", "Industry": "FinTech", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2019, "Funding_Stage": "Seed", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 11600000, "Employees": 302, "Status": "Active"}, {"Startup_ID": 120, "Startup_Name": "Startup_120", "Industry": "Cybersecurity", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2021, "Funding_Stage": "Series C", "Lead_Investor": "Accel", "Funding_Amount_USD": 18700000, "Employees": 129, "Status": "Active"}, {"Startup_ID": 121, "Startup_Name": "Startup_121", "Industry": "SaaS", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2021, "Funding_Stage": "Seed", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 300000, "Employees": 407, "Status": "Active"}, {"Startup_ID": 122, "Startup_Name": "Startup_122", "Industry": "AgriTech", "City": "Mumbai", "State": "Maharashtra", "Funding_Year": 2025, "Funding_Stage": "Seed", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 38800000, "Employees": 362, "Status": "Active"}, {"Startup_ID": 123, "Startup_Name": "Startup_123", "Industry": "FinTech", "City": "Delhi", "State": "Delhi", "Funding_Year": 2019, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 47100000, "Employees": 218, "Status": "Active"}, {"Startup_ID": 124, "Startup_Name": "Startup_124", "Industry": "E-commerce", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2024, "Funding_Stage": "Seed", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 12400000, "Employees": 485, "Status": "Active"}, {"Startup_ID": 125, "Startup_Name": "Startup_125", "Industry": "EdTech", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2018, "Funding_Stage": "Series A", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 42600000, "Employees": 31, "Status": "Active"}, {"Startup_ID": 126, "Startup_Name": "Startup_126", "Industry": "Logistics", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2018, "Funding_Stage": "Series B", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 23700000, "Employees": 150, "Status": "Active"}, {"Startup_ID": 127, "Startup_Name": "Startup_127", "Industry": "CleanTech", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2023, "Funding_Stage": "Series B", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 5000000, "Employees": 457, "Status": "Active"}, {"Startup_ID": 128, "Startup_Name": "Startup_128", "Industry": "EdTech", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2018, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 42300000, "Employees": 375, "Status": "Active"}, {"Startup_ID": 129, "Startup_Name": "Startup_129", "Industry": "CleanTech", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2026, "Funding_Stage": "Series C", "Lead_Investor": "Accel", "Funding_Amount_USD": 4200000, "Employees": 227, "Status": "Active"}, {"Startup_ID": 130, "Startup_Name": "Startup_130", "Industry": "HealthTech", "City": "Delhi", "State": "Delhi", "Funding_Year": 2024, "Funding_Stage": "Series A", "Lead_Investor": "Accel", "Funding_Amount_USD": 17600000, "Employees": 114, "Status": "Active"}, {"Startup_ID": 131, "Startup_Name": "Startup_131", "Industry": "Logistics", "City": "Mumbai", "State": "Maharashtra", "Funding_Year": 2024, "Funding_Stage": "Series B", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 2400000, "Employees": 106, "Status": "Active"}, {"Startup_ID": 132, "Startup_Name": "Startup_132", "Industry": "EdTech", "City": "Delhi", "State": "Delhi", "Funding_Year": 2018, "Funding_Stage": "Series B", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 38500000, "Employees": 139, "Status": "Active"}, {"Startup_ID": 133, "Startup_Name": "Startup_133", "Industry": "Logistics", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2021, "Funding_Stage": "Seed", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 25600000, "Employees": 259, "Status": "Active"}, {"Startup_ID": 134, "Startup_Name": "Startup_134", "Industry": "FinTech", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2023, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Accel", "Funding_Amount_USD": 45100000, "Employees": 68, "Status": "Active"}, {"Startup_ID": 135, "Startup_Name": "Startup_135", "Industry": "FinTech", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2018, "Funding_Stage": "Seed", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 28400000, "Employees": 429, "Status": "Active"}, {"Startup_ID": 136, "Startup_Name": "Startup_136", "Industry": "AI", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2022, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 14600000, "Employees": 20, "Status": "Active"}, {"Startup_ID": 137, "Startup_Name": "Startup_137", "Industry": "SaaS", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2025, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 46100000, "Employees": 308, "Status": "Active"}, {"Startup_ID": 138, "Startup_Name": "Startup_138", "Industry": "EdTech", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2020, "Funding_Stage": "Series C", "Lead_Investor": "Accel", "Funding_Amount_USD": 7600000, "Employees": 166, "Status": "Active"}, {"Startup_ID": 139, "Startup_Name": "Startup_139", "Industry": "EdTech", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2020, "Funding_Stage": "Series B", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 13200000, "Employees": 136, "Status": "Active"}, {"Startup_ID": 140, "Startup_Name": "Startup_140", "Industry": "Logistics", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2023, "Funding_Stage": "Seed", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 3800000, "Employees": 41, "Status": "Active"}, {"Startup_ID": 141, "Startup_Name": "Startup_141", "Industry": "HealthTech", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2026, "Funding_Stage": "Seed", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 45300000, "Employees": 438, "Status": "Active"}, {"Startup_ID": 142, "Startup_Name": "Startup_142", "Industry": "E-commerce", "City": "Delhi", "State": "Delhi", "Funding_Year": 2019, "Funding_Stage": "Series B", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 6900000, "Employees": 135, "Status": "Active"}, {"Startup_ID": 143, "Startup_Name": "Startup_143", "Industry": "CleanTech", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2019, "Funding_Stage": "Series C", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 9300000, "Employees": 43, "Status": "Active"}, {"Startup_ID": 144, "Startup_Name": "Startup_144", "Industry": "Logistics", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2024, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 29700000, "Employees": 362, "Status": "Active"}, {"Startup_ID": 145, "Startup_Name": "Startup_145", "Industry": "E-commerce", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2026, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Accel", "Funding_Amount_USD": 26300000, "Employees": 383, "Status": "Active"}, {"Startup_ID": 146, "Startup_Name": "Startup_146", "Industry": "Logistics", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2026, "Funding_Stage": "Series A", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 39900000, "Employees": 320, "Status": "Active"}, {"Startup_ID": 147, "Startup_Name": "Startup_147", "Industry": "EdTech", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2019, "Funding_Stage": "Series C", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 19900000, "Employees": 491, "Status": "Active"}, {"Startup_ID": 148, "Startup_Name": "Startup_148", "Industry": "EdTech", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2023, "Funding_Stage": "Seed", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 17000000, "Employees": 75, "Status": "Active"}, {"Startup_ID": 149, "Startup_Name": "Startup_149", "Industry": "Cybersecurity", "City": "Mumbai", "State": "Maharashtra", "Funding_Year": 2023, "Funding_Stage": "Series B", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 42300000, "Employees": 390, "Status": "Active"}, {"Startup_ID": 150, "Startup_Name": "Startup_150", "Industry": "CleanTech", "City": "Delhi", "State": "Delhi", "Funding_Year": 2018, "Funding_Stage": "Series B", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 3900000, "Employees": 496, "Status": "Active"}, {"Startup_ID": 151, "Startup_Name": "Startup_151", "Industry": "FinTech", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2019, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 30500000, "Employees": 142, "Status": "Active"}, {"Startup_ID": 152, "Startup_Name": "Startup_152", "Industry": "AgriTech", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2019, "Funding_Stage": "Series B", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 18300000, "Employees": 166, "Status": "Active"}, {"Startup_ID": 153, "Startup_Name": "Startup_153", "Industry": "AgriTech", "City": "Delhi", "State": "Delhi", "Funding_Year": 2023, "Funding_Stage": "Seed", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 44000000, "Employees": 316, "Status": "Active"}, {"Startup_ID": 154, "Startup_Name": "Startup_154", "Industry": "SaaS", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2022, "Funding_Stage": "Series A", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 35600000, "Employees": 13, "Status": "Active"}, {"Startup_ID": 155, "Startup_Name": "Startup_155", "Industry": "Cybersecurity", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2018, "Funding_Stage": "Series C", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 38700000, "Employees": 472, "Status": "Active"}, {"Startup_ID": 156, "Startup_Name": "Startup_156", "Industry": "FinTech", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2022, "Funding_Stage": "Seed", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 5000000, "Employees": 401, "Status": "Active"}, {"Startup_ID": 157, "Startup_Name": "Startup_157", "Industry": "CleanTech", "City": "Delhi", "State": "Delhi", "Funding_Year": 2026, "Funding_Stage": "Seed", "Lead_Investor": "Accel", "Funding_Amount_USD": 9700000, "Employees": 11, "Status": "Active"}, {"Startup_ID": 158, "Startup_Name": "Startup_158", "Industry": "SaaS", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2022, "Funding_Stage": "Series A", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 42800000, "Employees": 201, "Status": "Active"}, {"Startup_ID": 159, "Startup_Name": "Startup_159", "Industry": "SaaS", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2018, "Funding_Stage": "Series B", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 9300000, "Employees": 224, "Status": "Active"}, {"Startup_ID": 160, "Startup_Name": "Startup_160", "Industry": "Logistics", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2025, "Funding_Stage": "Seed", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 20800000, "Employees": 419, "Status": "Active"}, {"Startup_ID": 161, "Startup_Name": "Startup_161", "Industry": "CleanTech", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2023, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 32700000, "Employees": 116, "Status": "Active"}, {"Startup_ID": 162, "Startup_Name": "Startup_162", "Industry": "AgriTech", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2026, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 41200000, "Employees": 161, "Status": "Active"}, {"Startup_ID": 163, "Startup_Name": "Startup_163", "Industry": "Cybersecurity", "City": "Delhi", "State": "Delhi", "Funding_Year": 2025, "Funding_Stage": "Series C", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 14700000, "Employees": 114, "Status": "Active"}, {"Startup_ID": 164, "Startup_Name": "Startup_164", "Industry": "SaaS", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2020, "Funding_Stage": "Series C", "Lead_Investor": "Accel", "Funding_Amount_USD": 38500000, "Employees": 105, "Status": "Active"}, {"Startup_ID": 165, "Startup_Name": "Startup_165", "Industry": "EdTech", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2019, "Funding_Stage": "Seed", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 25500000, "Employees": 77, "Status": "Active"}, {"Startup_ID": 166, "Startup_Name": "Startup_166", "Industry": "HealthTech", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2019, "Funding_Stage": "Series A", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 30800000, "Employees": 164, "Status": "Active"}, {"Startup_ID": 167, "Startup_Name": "Startup_167", "Industry": "Logistics", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2018, "Funding_Stage": "Series B", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 47700000, "Employees": 121, "Status": "Active"}, {"Startup_ID": 168, "Startup_Name": "Startup_168", "Industry": "FinTech", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2020, "Funding_Stage": "Series A", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 37800000, "Employees": 378, "Status": "Active"}, {"Startup_ID": 169, "Startup_Name": "Startup_169", "Industry": "Logistics", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2026, "Funding_Stage": "Series C", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 19600000, "Employees": 138, "Status": "Active"}, {"Startup_ID": 170, "Startup_Name": "Startup_170", "Industry": "AgriTech", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2025, "Funding_Stage": "Series A", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 25800000, "Employees": 159, "Status": "Active"}, {"Startup_ID": 171, "Startup_Name": "Startup_171", "Industry": "EdTech", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2020, "Funding_Stage": "Series C", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 47700000, "Employees": 245, "Status": "Active"}, {"Startup_ID": 172, "Startup_Name": "Startup_172", "Industry": "EdTech", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2021, "Funding_Stage": "Series C", "Lead_Investor": "Accel", "Funding_Amount_USD": 40500000, "Employees": 120, "Status": "Active"}, {"Startup_ID": 173, "Startup_Name": "Startup_173", "Industry": "HealthTech", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2025, "Funding_Stage": "Seed", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 46900000, "Employees": 237, "Status": "Active"}, {"Startup_ID": 174, "Startup_Name": "Startup_174", "Industry": "AgriTech", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2026, "Funding_Stage": "Series A", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 18700000, "Employees": 199, "Status": "Active"}, {"Startup_ID": 175, "Startup_Name": "Startup_175", "Industry": "EdTech", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2022, "Funding_Stage": "Series A", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 17400000, "Employees": 365, "Status": "Active"}, {"Startup_ID": 176, "Startup_Name": "Startup_176", "Industry": "CleanTech", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2023, "Funding_Stage": "Series A", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 22700000, "Employees": 301, "Status": "Active"}, {"Startup_ID": 177, "Startup_Name": "Startup_177", "Industry": "FinTech", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2018, "Funding_Stage": "Seed", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 28100000, "Employees": 245, "Status": "Active"}, {"Startup_ID": 178, "Startup_Name": "Startup_178", "Industry": "CleanTech", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2026, "Funding_Stage": "Series C", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 40500000, "Employees": 331, "Status": "Active"}, {"Startup_ID": 179, "Startup_Name": "Startup_179", "Industry": "Cybersecurity", "City": "Mumbai", "State": "Maharashtra", "Funding_Year": 2023, "Funding_Stage": "Series C", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 17500000, "Employees": 151, "Status": "Active"}, {"Startup_ID": 180, "Startup_Name": "Startup_180", "Industry": "Logistics", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2019, "Funding_Stage": "Seed", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 12500000, "Employees": 56, "Status": "Active"}, {"Startup_ID": 181, "Startup_Name": "Startup_181", "Industry": "E-commerce", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2020, "Funding_Stage": "Series C", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 11900000, "Employees": 13, "Status": "Active"}, {"Startup_ID": 182, "Startup_Name": "Startup_182", "Industry": "E-commerce", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2024, "Funding_Stage": "Seed", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 40500000, "Employees": 358, "Status": "Active"}, {"Startup_ID": 183, "Startup_Name": "Startup_183", "Industry": "SaaS", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2023, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Accel", "Funding_Amount_USD": 43000000, "Employees": 420, "Status": "Active"}, {"Startup_ID": 184, "Startup_Name": "Startup_184", "Industry": "EdTech", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2025, "Funding_Stage": "Series B", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 8900000, "Employees": 39, "Status": "Active"}, {"Startup_ID": 185, "Startup_Name": "Startup_185", "Industry": "HealthTech", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2026, "Funding_Stage": "Series A", "Lead_Investor": "Accel", "Funding_Amount_USD": 48900000, "Employees": 53, "Status": "Active"}, {"Startup_ID": 186, "Startup_Name": "Startup_186", "Industry": "FinTech", "City": "Delhi", "State": "Delhi", "Funding_Year": 2020, "Funding_Stage": "Seed", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 8500000, "Employees": 214, "Status": "Active"}, {"Startup_ID": 187, "Startup_Name": "Startup_187", "Industry": "CleanTech", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2020, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 3300000, "Employees": 123, "Status": "Active"}, {"Startup_ID": 188, "Startup_Name": "Startup_188", "Industry": "SaaS", "City": "Delhi", "State": "Delhi", "Funding_Year": 2019, "Funding_Stage": "Series A", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 18600000, "Employees": 22, "Status": "Active"}, {"Startup_ID": 189, "Startup_Name": "Startup_189", "Industry": "EdTech", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2026, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 38100000, "Employees": 206, "Status": "Active"}, {"Startup_ID": 190, "Startup_Name": "Startup_190", "Industry": "AI", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2022, "Funding_Stage": "Series A", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 2300000, "Employees": 217, "Status": "Active"}, {"Startup_ID": 191, "Startup_Name": "Startup_191", "Industry": "SaaS", "City": "Mumbai", "State": "Maharashtra", "Funding_Year": 2023, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Accel", "Funding_Amount_USD": 10200000, "Employees": 169, "Status": "Active"}, {"Startup_ID": 192, "Startup_Name": "Startup_192", "Industry": "EdTech", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2019, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 22600000, "Employees": 295, "Status": "Active"}, {"Startup_ID": 193, "Startup_Name": "Startup_193", "Industry": "E-commerce", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2024, "Funding_Stage": "Series A", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 36700000, "Employees": 500, "Status": "Active"}, {"Startup_ID": 194, "Startup_Name": "Startup_194", "Industry": "AI", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2019, "Funding_Stage": "Seed", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 19300000, "Employees": 466, "Status": "Active"}, {"Startup_ID": 195, "Startup_Name": "Startup_195", "Industry": "AI", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2022, "Funding_Stage": "Seed", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 7000000, "Employees": 405, "Status": "Active"}, {"Startup_ID": 196, "Startup_Name": "Startup_196", "Industry": "HealthTech", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2023, "Funding_Stage": "Series A", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 38000000, "Employees": 249, "Status": "Active"}, {"Startup_ID": 197, "Startup_Name": "Startup_197", "Industry": "EdTech", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2025, "Funding_Stage": "Seed", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 21400000, "Employees": 93, "Status": "Active"}, {"Startup_ID": 198, "Startup_Name": "Startup_198", "Industry": "AI", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2026, "Funding_Stage": "Series C", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 37000000, "Employees": 6, "Status": "Active"}, {"Startup_ID": 199, "Startup_Name": "Startup_199", "Industry": "HealthTech", "City": "Mumbai", "State": "Maharashtra", "Funding_Year": 2024, "Funding_Stage": "Series C", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 23600000, "Employees": 300, "Status": "Active"}, {"Startup_ID": 200, "Startup_Name": "Startup_200", "Industry": "Cybersecurity", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2019, "Funding_Stage": "Seed", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 32500000, "Employees": 171, "Status": "Active"}, {"Startup_ID": 201, "Startup_Name": "Startup_201", "Industry": "HealthTech", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2024, "Funding_Stage": "Series C", "Lead_Investor": "Accel", "Funding_Amount_USD": 30000000, "Employees": 244, "Status": "Active"}, {"Startup_ID": 202, "Startup_Name": "Startup_202", "Industry": "E-commerce", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2020, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 9500000, "Employees": 334, "Status": "Active"}, {"Startup_ID": 203, "Startup_Name": "Startup_203", "Industry": "AgriTech", "City": "Mumbai", "State": "Maharashtra", "Funding_Year": 2021, "Funding_Stage": "Series B", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 15800000, "Employees": 94, "Status": "Active"}, {"Startup_ID": 204, "Startup_Name": "Startup_204", "Industry": "E-commerce", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2021, "Funding_Stage": "Series B", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 47200000, "Employees": 72, "Status": "Active"}, {"Startup_ID": 205, "Startup_Name": "Startup_205", "Industry": "E-commerce", "City": "Delhi", "State": "Delhi", "Funding_Year": 2025, "Funding_Stage": "Series B", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 38400000, "Employees": 399, "Status": "Active"}, {"Startup_ID": 206, "Startup_Name": "Startup_206", "Industry": "SaaS", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2018, "Funding_Stage": "Series A", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 45000000, "Employees": 386, "Status": "Active"}, {"Startup_ID": 207, "Startup_Name": "Startup_207", "Industry": "Logistics", "City": "Mumbai", "State": "Maharashtra", "Funding_Year": 2022, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 300000, "Employees": 334, "Status": "Active"}, {"Startup_ID": 208, "Startup_Name": "Startup_208", "Industry": "FinTech", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2026, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 30000000, "Employees": 129, "Status": "Active"}, {"Startup_ID": 209, "Startup_Name": "Startup_209", "Industry": "Cybersecurity", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2023, "Funding_Stage": "Seed", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 49500000, "Employees": 271, "Status": "Active"}, {"Startup_ID": 210, "Startup_Name": "Startup_210", "Industry": "AI", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2018, "Funding_Stage": "Series A", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 27700000, "Employees": 71, "Status": "Active"}, {"Startup_ID": 211, "Startup_Name": "Startup_211", "Industry": "SaaS", "City": "Mumbai", "State": "Maharashtra", "Funding_Year": 2020, "Funding_Stage": "Series C", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 33800000, "Employees": 69, "Status": "Active"}, {"Startup_ID": 212, "Startup_Name": "Startup_212", "Industry": "AgriTech", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2025, "Funding_Stage": "Series C", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 16500000, "Employees": 258, "Status": "Active"}, {"Startup_ID": 213, "Startup_Name": "Startup_213", "Industry": "E-commerce", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2026, "Funding_Stage": "Series A", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 48200000, "Employees": 175, "Status": "Active"}, {"Startup_ID": 214, "Startup_Name": "Startup_214", "Industry": "FinTech", "City": "Mumbai", "State": "Maharashtra", "Funding_Year": 2026, "Funding_Stage": "Series C", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 8300000, "Employees": 243, "Status": "Active"}, {"Startup_ID": 215, "Startup_Name": "Startup_215", "Industry": "EdTech", "City": "Delhi", "State": "Delhi", "Funding_Year": 2023, "Funding_Stage": "Series B", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 13700000, "Employees": 41, "Status": "Active"}, {"Startup_ID": 216, "Startup_Name": "Startup_216", "Industry": "SaaS", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2022, "Funding_Stage": "Series B", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 27200000, "Employees": 7, "Status": "Active"}, {"Startup_ID": 217, "Startup_Name": "Startup_217", "Industry": "AI", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2020, "Funding_Stage": "Series A", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 8500000, "Employees": 342, "Status": "Active"}, {"Startup_ID": 218, "Startup_Name": "Startup_218", "Industry": "CleanTech", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2022, "Funding_Stage": "Series B", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 42700000, "Employees": 194, "Status": "Active"}, {"Startup_ID": 219, "Startup_Name": "Startup_219", "Industry": "HealthTech", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2026, "Funding_Stage": "Series B", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 13900000, "Employees": 412, "Status": "Active"}, {"Startup_ID": 220, "Startup_Name": "Startup_220", "Industry": "AgriTech", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2022, "Funding_Stage": "Seed", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 26800000, "Employees": 75, "Status": "Active"}, {"Startup_ID": 221, "Startup_Name": "Startup_221", "Industry": "FinTech", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2021, "Funding_Stage": "Series B", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 44500000, "Employees": 314, "Status": "Active"}, {"Startup_ID": 222, "Startup_Name": "Startup_222", "Industry": "CleanTech", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2022, "Funding_Stage": "Seed", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 10000000, "Employees": 411, "Status": "Active"}, {"Startup_ID": 223, "Startup_Name": "Startup_223", "Industry": "FinTech", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2019, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 44500000, "Employees": 263, "Status": "Active"}, {"Startup_ID": 224, "Startup_Name": "Startup_224", "Industry": "CleanTech", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2023, "Funding_Stage": "Series A", "Lead_Investor": "Accel", "Funding_Amount_USD": 42900000, "Employees": 35, "Status": "Active"}, {"Startup_ID": 225, "Startup_Name": "Startup_225", "Industry": "CleanTech", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2025, "Funding_Stage": "Seed", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 28100000, "Employees": 468, "Status": "Active"}, {"Startup_ID": 226, "Startup_Name": "Startup_226", "Industry": "FinTech", "City": "Delhi", "State": "Delhi", "Funding_Year": 2020, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 49100000, "Employees": 480, "Status": "Active"}, {"Startup_ID": 227, "Startup_Name": "Startup_227", "Industry": "CleanTech", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2019, "Funding_Stage": "Series C", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 36600000, "Employees": 233, "Status": "Active"}, {"Startup_ID": 228, "Startup_Name": "Startup_228", "Industry": "Cybersecurity", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2018, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 34500000, "Employees": 436, "Status": "Active"}, {"Startup_ID": 229, "Startup_Name": "Startup_229", "Industry": "Cybersecurity", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2019, "Funding_Stage": "Seed", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 4800000, "Employees": 219, "Status": "Active"}, {"Startup_ID": 230, "Startup_Name": "Startup_230", "Industry": "Cybersecurity", "City": "Delhi", "State": "Delhi", "Funding_Year": 2023, "Funding_Stage": "Series A", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 34900000, "Employees": 381, "Status": "Active"}, {"Startup_ID": 231, "Startup_Name": "Startup_231", "Industry": "EdTech", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2023, "Funding_Stage": "Series B", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 27200000, "Employees": 329, "Status": "Active"}, {"Startup_ID": 232, "Startup_Name": "Startup_232", "Industry": "Cybersecurity", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2019, "Funding_Stage": "Series C", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 18600000, "Employees": 155, "Status": "Active"}, {"Startup_ID": 233, "Startup_Name": "Startup_233", "Industry": "CleanTech", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2019, "Funding_Stage": "Series B", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 30400000, "Employees": 53, "Status": "Active"}, {"Startup_ID": 234, "Startup_Name": "Startup_234", "Industry": "E-commerce", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2018, "Funding_Stage": "Series C", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 20600000, "Employees": 184, "Status": "Active"}, {"Startup_ID": 235, "Startup_Name": "Startup_235", "Industry": "AgriTech", "City": "Delhi", "State": "Delhi", "Funding_Year": 2023, "Funding_Stage": "Seed", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 48100000, "Employees": 71, "Status": "Active"}, {"Startup_ID": 236, "Startup_Name": "Startup_236", "Industry": "AgriTech", "City": "Mumbai", "State": "Maharashtra", "Funding_Year": 2023, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 17400000, "Employees": 470, "Status": "Active"}, {"Startup_ID": 237, "Startup_Name": "Startup_237", "Industry": "CleanTech", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2020, "Funding_Stage": "Seed", "Lead_Investor": "Accel", "Funding_Amount_USD": 45400000, "Employees": 329, "Status": "Active"}, {"Startup_ID": 238, "Startup_Name": "Startup_238", "Industry": "EdTech", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2025, "Funding_Stage": "Series A", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 22200000, "Employees": 292, "Status": "Active"}, {"Startup_ID": 239, "Startup_Name": "Startup_239", "Industry": "CleanTech", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2026, "Funding_Stage": "Seed", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 29100000, "Employees": 378, "Status": "Active"}, {"Startup_ID": 240, "Startup_Name": "Startup_240", "Industry": "CleanTech", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2024, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 34800000, "Employees": 178, "Status": "Active"}, {"Startup_ID": 241, "Startup_Name": "Startup_241", "Industry": "CleanTech", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2022, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 9100000, "Employees": 274, "Status": "Active"}, {"Startup_ID": 242, "Startup_Name": "Startup_242", "Industry": "AI", "City": "Delhi", "State": "Delhi", "Funding_Year": 2019, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 700000, "Employees": 420, "Status": "Active"}, {"Startup_ID": 243, "Startup_Name": "Startup_243", "Industry": "CleanTech", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2018, "Funding_Stage": "Series B", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 32300000, "Employees": 64, "Status": "Active"}, {"Startup_ID": 244, "Startup_Name": "Startup_244", "Industry": "AI", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2026, "Funding_Stage": "Series B", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 8700000, "Employees": 222, "Status": "Active"}, {"Startup_ID": 245, "Startup_Name": "Startup_245", "Industry": "AgriTech", "City": "Delhi", "State": "Delhi", "Funding_Year": 2019, "Funding_Stage": "Seed", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 47700000, "Employees": 215, "Status": "Active"}, {"Startup_ID": 246, "Startup_Name": "Startup_246", "Industry": "CleanTech", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2023, "Funding_Stage": "Series B", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 35400000, "Employees": 34, "Status": "Active"}, {"Startup_ID": 247, "Startup_Name": "Startup_247", "Industry": "CleanTech", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2026, "Funding_Stage": "Series B", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 35300000, "Employees": 339, "Status": "Active"}, {"Startup_ID": 248, "Startup_Name": "Startup_248", "Industry": "AgriTech", "City": "Delhi", "State": "Delhi", "Funding_Year": 2020, "Funding_Stage": "Series A", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 2900000, "Employees": 357, "Status": "Active"}, {"Startup_ID": 249, "Startup_Name": "Startup_249", "Industry": "HealthTech", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2020, "Funding_Stage": "Series B", "Lead_Investor": "Accel", "Funding_Amount_USD": 17900000, "Employees": 213, "Status": "Active"}, {"Startup_ID": 250, "Startup_Name": "Startup_250", "Industry": "AI", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2020, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 46700000, "Employees": 463, "Status": "Active"}, {"Startup_ID": 251, "Startup_Name": "Startup_251", "Industry": "CleanTech", "City": "Mumbai", "State": "Maharashtra", "Funding_Year": 2021, "Funding_Stage": "Series B", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 7400000, "Employees": 451, "Status": "Active"}, {"Startup_ID": 252, "Startup_Name": "Startup_252", "Industry": "SaaS", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2023, "Funding_Stage": "Series B", "Lead_Investor": "Accel", "Funding_Amount_USD": 46000000, "Employees": 148, "Status": "Active"}, {"Startup_ID": 253, "Startup_Name": "Startup_253", "Industry": "HealthTech", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2021, "Funding_Stage": "Series A", "Lead_Investor": "Accel", "Funding_Amount_USD": 5500000, "Employees": 421, "Status": "Active"}, {"Startup_ID": 254, "Startup_Name": "Startup_254", "Industry": "AgriTech", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2020, "Funding_Stage": "Series A", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 100000, "Employees": 125, "Status": "Active"}, {"Startup_ID": 255, "Startup_Name": "Startup_255", "Industry": "Cybersecurity", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2026, "Funding_Stage": "Seed", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 31200000, "Employees": 313, "Status": "Active"}, {"Startup_ID": 256, "Startup_Name": "Startup_256", "Industry": "FinTech", "City": "Delhi", "State": "Delhi", "Funding_Year": 2025, "Funding_Stage": "Seed", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 7800000, "Employees": 190, "Status": "Active"}, {"Startup_ID": 257, "Startup_Name": "Startup_257", "Industry": "Logistics", "City": "Mumbai", "State": "Maharashtra", "Funding_Year": 2022, "Funding_Stage": "Seed", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 16100000, "Employees": 324, "Status": "Active"}, {"Startup_ID": 258, "Startup_Name": "Startup_258", "Industry": "Cybersecurity", "City": "Delhi", "State": "Delhi", "Funding_Year": 2023, "Funding_Stage": "Series C", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 21300000, "Employees": 375, "Status": "Active"}, {"Startup_ID": 259, "Startup_Name": "Startup_259", "Industry": "CleanTech", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2020, "Funding_Stage": "Series C", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 36900000, "Employees": 478, "Status": "Active"}, {"Startup_ID": 260, "Startup_Name": "Startup_260", "Industry": "EdTech", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2025, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 32000000, "Employees": 53, "Status": "Active"}, {"Startup_ID": 261, "Startup_Name": "Startup_261", "Industry": "Cybersecurity", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2023, "Funding_Stage": "Series B", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 16900000, "Employees": 56, "Status": "Active"}, {"Startup_ID": 262, "Startup_Name": "Startup_262", "Industry": "CleanTech", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2022, "Funding_Stage": "Seed", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 49400000, "Employees": 435, "Status": "Active"}, {"Startup_ID": 263, "Startup_Name": "Startup_263", "Industry": "SaaS", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2023, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 25500000, "Employees": 227, "Status": "Active"}, {"Startup_ID": 264, "Startup_Name": "Startup_264", "Industry": "E-commerce", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2019, "Funding_Stage": "Series A", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 45200000, "Employees": 326, "Status": "Active"}, {"Startup_ID": 265, "Startup_Name": "Startup_265", "Industry": "Logistics", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2026, "Funding_Stage": "Seed", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 39700000, "Employees": 370, "Status": "Active"}, {"Startup_ID": 266, "Startup_Name": "Startup_266", "Industry": "HealthTech", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2026, "Funding_Stage": "Series A", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 26200000, "Employees": 326, "Status": "Active"}, {"Startup_ID": 267, "Startup_Name": "Startup_267", "Industry": "HealthTech", "City": "Delhi", "State": "Delhi", "Funding_Year": 2023, "Funding_Stage": "Series C", "Lead_Investor": "Accel", "Funding_Amount_USD": 34100000, "Employees": 90, "Status": "Active"}, {"Startup_ID": 268, "Startup_Name": "Startup_268", "Industry": "E-commerce", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2021, "Funding_Stage": "Series C", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 19700000, "Employees": 328, "Status": "Active"}, {"Startup_ID": 269, "Startup_Name": "Startup_269", "Industry": "E-commerce", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2024, "Funding_Stage": "Seed", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 11900000, "Employees": 85, "Status": "Active"}, {"Startup_ID": 270, "Startup_Name": "Startup_270", "Industry": "FinTech", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2018, "Funding_Stage": "Series A", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 8200000, "Employees": 326, "Status": "Active"}, {"Startup_ID": 271, "Startup_Name": "Startup_271", "Industry": "SaaS", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2024, "Funding_Stage": "Series C", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 22500000, "Employees": 178, "Status": "Active"}, {"Startup_ID": 272, "Startup_Name": "Startup_272", "Industry": "EdTech", "City": "Mumbai", "State": "Maharashtra", "Funding_Year": 2020, "Funding_Stage": "Series B", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 14800000, "Employees": 89, "Status": "Active"}, {"Startup_ID": 273, "Startup_Name": "Startup_273", "Industry": "HealthTech", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2021, "Funding_Stage": "Series B", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 24200000, "Employees": 337, "Status": "Active"}, {"Startup_ID": 274, "Startup_Name": "Startup_274", "Industry": "E-commerce", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2018, "Funding_Stage": "Series C", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 3900000, "Employees": 440, "Status": "Active"}, {"Startup_ID": 275, "Startup_Name": "Startup_275", "Industry": "FinTech", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2023, "Funding_Stage": "Series C", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 43100000, "Employees": 339, "Status": "Active"}, {"Startup_ID": 276, "Startup_Name": "Startup_276", "Industry": "Logistics", "City": "Noida", "State": "Uttar Pradesh", "Funding_Year": 2025, "Funding_Stage": "Series A", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 23000000, "Employees": 115, "Status": "Active"}, {"Startup_ID": 277, "Startup_Name": "Startup_277", "Industry": "Cybersecurity", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2026, "Funding_Stage": "Series B", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 26000000, "Employees": 437, "Status": "Active"}, {"Startup_ID": 278, "Startup_Name": "Startup_278", "Industry": "Logistics", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2019, "Funding_Stage": "Series A", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 35400000, "Employees": 318, "Status": "Active"}, {"Startup_ID": 279, "Startup_Name": "Startup_279", "Industry": "EdTech", "City": "Delhi", "State": "Delhi", "Funding_Year": 2025, "Funding_Stage": "Series B", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 1200000, "Employees": 166, "Status": "Active"}, {"Startup_ID": 280, "Startup_Name": "Startup_280", "Industry": "Cybersecurity", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2026, "Funding_Stage": "Series A", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 15400000, "Employees": 327, "Status": "Active"}, {"Startup_ID": 281, "Startup_Name": "Startup_281", "Industry": "AgriTech", "City": "Ahmedabad", "State": "Gujarat", "Funding_Year": 2019, "Funding_Stage": "Series B", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 3700000, "Employees": 184, "Status": "Active"}, {"Startup_ID": 282, "Startup_Name": "Startup_282", "Industry": "SaaS", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2019, "Funding_Stage": "Series C", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 6800000, "Employees": 433, "Status": "Active"}, {"Startup_ID": 283, "Startup_Name": "Startup_283", "Industry": "FinTech", "City": "Pune", "State": "Maharashtra", "Funding_Year": 2025, "Funding_Stage": "Series A", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 15800000, "Employees": 234, "Status": "Active"}, {"Startup_ID": 284, "Startup_Name": "Startup_284", "Industry": "FinTech", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2022, "Funding_Stage": "Series A", "Lead_Investor": "Accel", "Funding_Amount_USD": 37500000, "Employees": 149, "Status": "Active"}, {"Startup_ID": 285, "Startup_Name": "Startup_285", "Industry": "SaaS", "City": "Delhi", "State": "Delhi", "Funding_Year": 2021, "Funding_Stage": "Series B", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 10100000, "Employees": 347, "Status": "Active"}, {"Startup_ID": 286, "Startup_Name": "Startup_286", "Industry": "E-commerce", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2018, "Funding_Stage": "Series A", "Lead_Investor": "Accel", "Funding_Amount_USD": 25200000, "Employees": 383, "Status": "Active"}, {"Startup_ID": 287, "Startup_Name": "Startup_287", "Industry": "AgriTech", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2019, "Funding_Stage": "Seed", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 45200000, "Employees": 100, "Status": "Active"}, {"Startup_ID": 288, "Startup_Name": "Startup_288", "Industry": "EdTech", "City": "Mumbai", "State": "Maharashtra", "Funding_Year": 2021, "Funding_Stage": "Series B", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 5300000, "Employees": 203, "Status": "Active"}, {"Startup_ID": 289, "Startup_Name": "Startup_289", "Industry": "AI", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2022, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 30700000, "Employees": 386, "Status": "Active"}, {"Startup_ID": 290, "Startup_Name": "Startup_290", "Industry": "Cybersecurity", "City": "Delhi", "State": "Delhi", "Funding_Year": 2024, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Kalaari Capital", "Funding_Amount_USD": 1200000, "Employees": 278, "Status": "Active"}, {"Startup_ID": 291, "Startup_Name": "Startup_291", "Industry": "EdTech", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2018, "Funding_Stage": "Seed", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 4100000, "Employees": 23, "Status": "Active"}, {"Startup_ID": 292, "Startup_Name": "Startup_292", "Industry": "Cybersecurity", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2026, "Funding_Stage": "Seed", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 42100000, "Employees": 85, "Status": "Active"}, {"Startup_ID": 293, "Startup_Name": "Startup_293", "Industry": "FinTech", "City": "Hyderabad", "State": "Telangana", "Funding_Year": 2025, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Blume Ventures", "Funding_Amount_USD": 20500000, "Employees": 333, "Status": "Active"}, {"Startup_ID": 294, "Startup_Name": "Startup_294", "Industry": "EdTech", "City": "Chennai", "State": "Tamil Nadu", "Funding_Year": 2021, "Funding_Stage": "Series A", "Lead_Investor": "Peak XV", "Funding_Amount_USD": 36500000, "Employees": 155, "Status": "Active"}, {"Startup_ID": 295, "Startup_Name": "Startup_295", "Industry": "FinTech", "City": "Delhi", "State": "Delhi", "Funding_Year": 2024, "Funding_Stage": "Series C", "Lead_Investor": "Nexus Venture Partners", "Funding_Amount_USD": 6100000, "Employees": 158, "Status": "Active"}, {"Startup_ID": 296, "Startup_Name": "Startup_296", "Industry": "SaaS", "City": "Jaipur", "State": "Rajasthan", "Funding_Year": 2024, "Funding_Stage": "Series B", "Lead_Investor": "Tiger Global", "Funding_Amount_USD": 47800000, "Employees": 41, "Status": "Active"}, {"Startup_ID": 297, "Startup_Name": "Startup_297", "Industry": "Cybersecurity", "City": "Bengaluru", "State": "Karnataka", "Funding_Year": 2024, "Funding_Stage": "Series A", "Lead_Investor": "Accel", "Funding_Amount_USD": 34000000, "Employees": 390, "Status": "Active"}, {"Startup_ID": 298, "Startup_Name": "Startup_298", "Industry": "FinTech", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2022, "Funding_Stage": "Pre-Series A", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 31800000, "Employees": 200, "Status": "Active"}, {"Startup_ID": 299, "Startup_Name": "Startup_299", "Industry": "FinTech", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2022, "Funding_Stage": "Series B", "Lead_Investor": "Sequoia Capital", "Funding_Amount_USD": 10500000, "Employees": 185, "Status": "Active"}, {"Startup_ID": 300, "Startup_Name": "Startup_300", "Industry": "AI", "City": "Kolkata", "State": "West Bengal", "Funding_Year": 2022, "Funding_Stage": "Series A", "Lead_Investor": "Matrix Partners", "Funding_Amount_USD": 13200000, "Employees": 313, "Status": "Active"}];
+
+// ---------- palette helpers ----------
+const industryColors = ['#F2A93B','#37B6A3','#8E8FE8','#E8637A','#5EC8E8','#C9791A','#6FE896','#E8C23B','#B98EE8','#E88E5E'];
+const fmtUSD = (n) => {
+  if(n >= 1e9) return '$'+(n/1e9).toFixed(2)+'B';
+  if(n >= 1e6) return '$'+(n/1e6).toFixed(1)+'M';
+  if(n >= 1e3) return '$'+(n/1e3).toFixed(0)+'K';
+  return '$'+n;
+};
+const fmtFull = (n) => '$'+n.toLocaleString('en-US');
+
+let state = { industry:'all', state_:'all', stage:'all', year:'all', sortKey:'Funding_Amount_USD', sortDir:'desc' };
+let charts = {};
+
+function uniqueSorted(arr, key){
+  return [...new Set(arr.map(d=>d[key]))].sort();
+}
+
+function populateFilters(){
+  const industries = uniqueSorted(RAW_DATA, 'Industry');
+  const states = uniqueSorted(RAW_DATA, 'State');
+  const stages = ['Seed','Pre-Series A','Series A','Series B','Series C'].filter(s=>RAW_DATA.some(d=>d.Funding_Stage===s));
+  const years = uniqueSorted(RAW_DATA, 'Funding_Year');
+
+  const fill = (id, items) => {
+    const sel = document.getElementById(id);
+    items.forEach(v=>{
+      const opt = document.createElement('option');
+      opt.value = v; opt.textContent = v;
+      sel.appendChild(opt);
+    });
+  };
+  fill('f-industry', industries);
+  fill('f-state', states);
+  fill('f-stage', stages);
+  fill('f-year', years);
+
+  document.getElementById('total-count').textContent = RAW_DATA.length;
+}
+
+function getFiltered(){
+  return RAW_DATA.filter(d =>
+    (state.industry==='all' || d.Industry===state.industry) &&
+    (state.state_==='all' || d.State===state.state_) &&
+    (state.stage==='all' || d.Funding_Stage===state.stage) &&
+    (state.year==='all' || String(d.Funding_Year)===String(state.year))
+  );
+}
+
+function median(arr){
+  if(!arr.length) return 0;
+  const s = [...arr].sort((a,b)=>a-b);
+  const mid = Math.floor(s.length/2);
+  return s.length%2 ? s[mid] : (s[mid-1]+s[mid])/2;
+}
+
+function destroyChart(key){ if(charts[key]){ charts[key].destroy(); } }
+
+function baseChartOptions(extra={}){
+  return Object.assign({
+    responsive:true,
+    maintainAspectRatio:false,
+    plugins:{
+      legend:{ display:false },
+      tooltip:{
+        backgroundColor:'#182238',
+        borderColor:'#24304A',
+        borderWidth:1,
+        titleFont:{ family:'IBM Plex Mono', size:11 },
+        bodyFont:{ family:'IBM Plex Mono', size:11 },
+        padding:10,
+      }
+    },
+    scales:{
+      x:{ ticks:{ color:'#8792A6', font:{family:'IBM Plex Mono', size:10.5} }, grid:{ color:'#1B2740' } },
+      y:{ ticks:{ color:'#8792A6', font:{family:'IBM Plex Mono', size:10.5} }, grid:{ color:'#1B2740' } }
+    }
+  }, extra);
+}
+
+function render(){
+  const data = getFiltered();
+
+  document.getElementById('filtered-count').textContent = data.length;
+
+  const totalFunding = data.reduce((s,d)=>s+d.Funding_Amount_USD,0);
+  const avgFunding = data.length ? totalFunding/data.length : 0;
+  const medEmployees = median(data.map(d=>d.Employees));
+
+  document.getElementById('kpi-total').textContent = data.length ? fmtUSD(totalFunding) : '$0';
+  document.getElementById('kpi-avg').textContent = data.length ? fmtUSD(avgFunding) : '$0';
+  document.getElementById('kpi-count').textContent = data.length;
+  document.getElementById('kpi-employees').textContent = Math.round(medEmployees).toLocaleString();
+
+  renderTrendChart(data);
+  renderStageChart(data);
+  renderIndustryChart(data);
+  renderScatterChart(data);
+  renderCitiesChart(data);
+  renderStateLeaderboard(data);
+  renderInvestorLeaderboard(data);
+  renderTable(data);
+}
+
+function renderTrendChart(data){
+  const byYear = {};
+  data.forEach(d=>{ byYear[d.Funding_Year] = (byYear[d.Funding_Year]||0) + d.Funding_Amount_USD; });
+  const years = Object.keys(byYear).sort();
+  const values = years.map(y=>byYear[y]);
+
+  destroyChart('trend');
+  const ctx = document.getElementById('chart-trend');
+  charts.trend = new Chart(ctx, {
+    type:'line',
+    data:{
+      labels: years,
+      datasets:[{
+        data: values,
+        borderColor:'#F2A93B',
+        backgroundColor:'rgba(242,169,59,0.12)',
+        pointBackgroundColor:'#F2A93B',
+        pointBorderColor:'#0A0F1C',
+        pointRadius:4,
+        pointHoverRadius:6,
+        tension:0.35,
+        fill:true,
+        borderWidth:2,
+      }]
+    },
+    options: baseChartOptions({
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(ctx)=>fmtFull(ctx.parsed.y) },
+        backgroundColor:'#182238', borderColor:'#24304A', borderWidth:1,
+        titleFont:{family:'IBM Plex Mono',size:11}, bodyFont:{family:'IBM Plex Mono',size:11}, padding:10 } },
+      scales:{
+        x:{ ticks:{color:'#8792A6', font:{family:'IBM Plex Mono',size:10.5}}, grid:{display:false} },
+        y:{ ticks:{color:'#8792A6', font:{family:'IBM Plex Mono',size:10.5}, callback:(v)=>fmtUSD(v)}, grid:{color:'#1B2740'} }
+      }
+    })
+  });
+}
+
+function renderStageChart(data){
+  const stageOrder = ['Seed','Pre-Series A','Series A','Series B','Series C'];
+  const counts = {};
+  data.forEach(d=>{ counts[d.Funding_Stage] = (counts[d.Funding_Stage]||0)+1; });
+  const labels = stageOrder.filter(s=>counts[s]);
+  const values = labels.map(l=>counts[l]);
+
+  destroyChart('stage');
+  const ctx = document.getElementById('chart-stage');
+  charts.stage = new Chart(ctx, {
+    type:'doughnut',
+    data:{
+      labels,
+      datasets:[{
+        data: values,
+        backgroundColor:['#37B6A3','#F2A93B','#8E8FE8','#E8637A','#5EC8E8'],
+        borderColor:'#121A2C',
+        borderWidth:3,
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      cutout:'62%',
+      plugins:{
+        legend:{ position:'right', labels:{ color:'#8792A6', font:{family:'Inter', size:11.5}, boxWidth:10, padding:12 } },
+        tooltip:{ backgroundColor:'#182238', borderColor:'#24304A', borderWidth:1,
+          titleFont:{family:'IBM Plex Mono',size:11}, bodyFont:{family:'IBM Plex Mono',size:11}, padding:10 }
+      }
+    }
+  });
+}
+
+function renderIndustryChart(data){
+  const byInd = {};
+  data.forEach(d=>{ byInd[d.Industry] = (byInd[d.Industry]||0) + d.Funding_Amount_USD; });
+  const sorted = Object.entries(byInd).sort((a,b)=>b[1]-a[1]);
+  const labels = sorted.map(s=>s[0]);
+  const values = sorted.map(s=>s[1]);
+
+  destroyChart('industry');
+  const ctx = document.getElementById('chart-industry');
+  charts.industry = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels,
+      datasets:[{
+        data: values,
+        backgroundColor: labels.map((_,i)=>industryColors[i % industryColors.length]),
+        borderRadius:5,
+        barThickness: 22,
+      }]
+    },
+    options: baseChartOptions({
+      indexAxis:'y',
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(ctx)=>fmtFull(ctx.parsed.x) },
+        backgroundColor:'#182238', borderColor:'#24304A', borderWidth:1,
+        titleFont:{family:'IBM Plex Mono',size:11}, bodyFont:{family:'IBM Plex Mono',size:11}, padding:10 } },
+      scales:{
+        x:{ ticks:{color:'#8792A6', font:{family:'IBM Plex Mono',size:10.5}, callback:(v)=>fmtUSD(v)}, grid:{color:'#1B2740'} },
+        y:{ ticks:{color:'#8792A6', font:{family:'Inter',size:11.5}}, grid:{display:false} }
+      }
+    })
+  });
+}
+
+function renderScatterChart(data){
+  const points = data.map(d=>({ x:d.Employees, y:d.Funding_Amount_USD, r: Math.max(4, Math.min(14, d.Funding_Amount_USD/6e6)) }));
+
+  destroyChart('scatter');
+  const ctx = document.getElementById('chart-scatter');
+  charts.scatter = new Chart(ctx, {
+    type:'bubble',
+    data:{ datasets:[{ data: points, backgroundColor:'rgba(142,143,232,0.55)', borderColor:'#8E8FE8', borderWidth:1 }] },
+    options: baseChartOptions({
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(ctx)=> `${ctx.raw.x} emp · ${fmtFull(ctx.raw.y)}` },
+        backgroundColor:'#182238', borderColor:'#24304A', borderWidth:1,
+        titleFont:{family:'IBM Plex Mono',size:11}, bodyFont:{family:'IBM Plex Mono',size:11}, padding:10 } },
+      scales:{
+        x:{ title:{display:true, text:'Employees', color:'#8792A6', font:{family:'IBM Plex Mono',size:10.5}}, ticks:{color:'#8792A6', font:{family:'IBM Plex Mono',size:10.5}}, grid:{color:'#1B2740'} },
+        y:{ ticks:{color:'#8792A6', font:{family:'IBM Plex Mono',size:10.5}, callback:(v)=>fmtUSD(v)}, grid:{color:'#1B2740'} }
+      }
+    })
+  });
+}
+
+function renderCitiesChart(data){
+  const byCity = {};
+  data.forEach(d=>{ byCity[d.City] = (byCity[d.City]||0)+1; });
+  const sorted = Object.entries(byCity).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const labels = sorted.map(s=>s[0]);
+  const values = sorted.map(s=>s[1]);
+
+  destroyChart('cities');
+  const ctx = document.getElementById('chart-cities');
+  charts.cities = new Chart(ctx, {
+    type:'bar',
+    data:{ labels, datasets:[{ data: values, backgroundColor:'#37B6A3', borderRadius:5, barThickness:20 }] },
+    options: baseChartOptions({
+      plugins:{ legend:{display:false}, tooltip:{
+        backgroundColor:'#182238', borderColor:'#24304A', borderWidth:1,
+        titleFont:{family:'IBM Plex Mono',size:11}, bodyFont:{family:'IBM Plex Mono',size:11}, padding:10 } },
+      scales:{
+        x:{ ticks:{color:'#8792A6', font:{family:'Inter',size:11}}, grid:{display:false} },
+        y:{ ticks:{color:'#8792A6', font:{family:'IBM Plex Mono',size:10.5}, stepSize:1}, grid:{color:'#1B2740'} }
+      }
+    })
+  });
+}
+
+function renderLeaderboard(containerId, entries, formatVal){
+  const el = document.getElementById(containerId);
+  el.innerHTML = '';
+  if(!entries.length){ el.innerHTML = '<div class="empty-state">No data for current filters.</div>'; return; }
+  const max = Math.max(...entries.map(e=>e[1]));
+  entries.forEach(([label, val])=>{
+    const row = document.createElement('div');
+    row.className = 'lb-row';
+    row.innerHTML = `
+      <div class="lb-name">${label}</div>
+      <div class="lb-bar-wrap"><div class="lb-bar" style="width:${(val/max*100).toFixed(1)}%"></div></div>
+      <div class="lb-val">${formatVal(val)}</div>
+    `;
+    el.appendChild(row);
+  });
+}
+
+function renderStateLeaderboard(data){
+  const byState = {};
+  data.forEach(d=>{ byState[d.State] = (byState[d.State]||0) + d.Funding_Amount_USD; });
+  const sorted = Object.entries(byState).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  renderLeaderboard('lb-states', sorted, fmtUSD);
+}
+
+function renderInvestorLeaderboard(data){
+  const byInv = {};
+  data.forEach(d=>{ byInv[d.Lead_Investor] = (byInv[d.Lead_Investor]||0) + 1; });
+  const sorted = Object.entries(byInv).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  renderLeaderboard('lb-investors', sorted, (v)=>v+' deals');
+}
+
+function renderTable(data){
+  const sorted = [...data].sort((a,b)=>{
+    const k = state.sortKey;
+    let va = a[k], vb = b[k];
+    if(typeof va === 'string'){ va = va.toLowerCase(); vb = vb.toLowerCase(); }
+    if(va < vb) return state.sortDir==='asc' ? -1 : 1;
+    if(va > vb) return state.sortDir==='asc' ? 1 : -1;
+    return 0;
+  });
+
+  const tbody = document.getElementById('table-body');
+  const emptyState = document.getElementById('empty-state');
+  tbody.innerHTML = '';
+
+  if(!sorted.length){ emptyState.style.display='block'; return; }
+  emptyState.style.display='none';
+
+  sorted.forEach(d=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="name">${d.Startup_Name}</td>
+      <td>${d.Industry}</td>
+      <td>${d.City}</td>
+      <td>${d.State}</td>
+      <td>${d.Funding_Stage}</td>
+      <td>${d.Lead_Investor}</td>
+      <td>${d.Funding_Year}</td>
+      <td>${d.Employees.toLocaleString()}</td>
+      <td class="amt">${fmtFull(d.Funding_Amount_USD)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.querySelectorAll('thead th').forEach(th=>{
+    const arrow = th.querySelector('.arrow');
+    if(th.dataset.key === state.sortKey){
+      arrow.textContent = state.sortDir === 'asc' ? '▲' : '▼';
+    } else {
+      arrow.textContent = '';
+    }
+  });
+}
+
+function buildTicker(){
+  const top = [...RAW_DATA].sort((a,b)=>b.Funding_Amount_USD - a.Funding_Amount_USD).slice(0,12);
+  const track = document.getElementById('ticker-track');
+  const html = top.map(d=>`
+    <div class="ticker-item">
+      <b>${d.Startup_Name}</b> · ${d.Industry} · ${d.Funding_Stage} ·
+      <span class="amt">${fmtFull(d.Funding_Amount_USD)}</span> led by ${d.Lead_Investor}
+    </div>
+  `).join('');
+  track.innerHTML = html + html; // duplicate for seamless loop
+}
+
+function setupEvents(){
+  document.getElementById('f-industry').addEventListener('change', e=>{ state.industry = e.target.value; render(); });
+  document.getElementById('f-state').addEventListener('change', e=>{ state.state_ = e.target.value; render(); });
+  document.getElementById('f-stage').addEventListener('change', e=>{ state.stage = e.target.value; render(); });
+  document.getElementById('f-year').addEventListener('change', e=>{ state.year = e.target.value; render(); });
+  document.getElementById('reset-filters').addEventListener('click', ()=>{
+    state = { ...state, industry:'all', state_:'all', stage:'all', year:'all' };
+    document.getElementById('f-industry').value = 'all';
+    document.getElementById('f-state').value = 'all';
+    document.getElementById('f-stage').value = 'all';
+    document.getElementById('f-year').value = 'all';
+    render();
+  });
+  document.querySelectorAll('thead th').forEach(th=>{
+    th.addEventListener('click', ()=>{
+      const key = th.dataset.key;
+      if(state.sortKey === key){ state.sortDir = state.sortDir==='asc' ? 'desc' : 'asc'; }
+      else { state.sortKey = key; state.sortDir = 'desc'; }
+      renderTable(getFiltered());
+    });
+  });
+}
+
+function init(){
+  const years = uniqueSorted(RAW_DATA, 'Funding_Year');
+  document.getElementById('last-updated-line').textContent = `FY COVERAGE: ${years[0]}–${years[years.length-1]}`;
+  populateFilters();
+  buildTicker();
+  setupEvents();
+  render();
+}
+
+init();
+</script>
+</body>
+</html>
